@@ -1,0 +1,412 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Light UI tokens */
+  --color-canvas: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F8FAFC;
+  --color-hairline: #E5E7EB;
+  --color-strong: #D1D5DB;
+  --color-ink: #0F172A;
+  --color-muted: #64748B;
+  --color-faint: #94A3B8;
+  --color-accent: #0F766E;
+
+  --shadow-floating: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+@layer base {
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  #root {
+    min-height: 100dvh;
+    width: 100%;
+  }
+}
+
+.airis-header-glow {
+  background: radial-gradient(ellipse 60% 100% at 50% 0%, #CFFAFE 0%, transparent 70%);
+  opacity: 0.35;
+}
+
+/* ---------- Frosted Glassmorphism System ---------- */
+.airis-glass-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  backdrop-filter: blur(16px) saturate(185%) brightness(1.03);
+  -webkit-backdrop-filter: blur(16px) saturate(185%) brightness(1.03);
+  border: 1px solid rgba(255, 255, 255, 0.84);
+  box-shadow:
+    0 10px 28px -8px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.05);
+}
+
+.airis-glass-control {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.25) 100%
+  );
+  backdrop-filter: blur(14px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(14px) saturate(195%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 8px 24px -6px rgba(15, 23, 42, 0.16),
+    0 1px 3px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.06);
+}
+
+.airis-glass-control:hover {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.64) 0%,
+    rgba(255, 255, 255, 0.4) 100%
+  );
+}
+
+.airis-glass-chip {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 6px 20px -4px rgba(15, 23, 42, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.92);
+}
+
+.airis-glass-aqi {
+  backdrop-filter: blur(20px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(155%);
+  box-shadow:
+    0 16px 36px -12px rgba(15, 23, 42, 0.24),
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.14);
+}
+
+/* ---------- Aura Denyut & Radar Beacon Pin ---------- */
+@keyframes airis-aura-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.65;
+  }
+  70% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+
+@keyframes airis-pin-breathe {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.28;
+  }
+}
+
+@keyframes airis-beacon-wave {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.55;
+  }
+  80% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.airis-aura-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--aura-color, #22C55E);
+  box-shadow: 0 0 8px var(--aura-color, #22C55E);
+}
+
+.airis-aura-dot::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  background-color: var(--aura-color, #22C55E);
+  opacity: 0.55;
+  animation: airis-aura-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.airis-pin-aura {
+  animation: airis-pin-breathe 2.6s ease-in-out infinite;
+}
+
+.airis-beacon-wave {
+  animation: airis-beacon-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.airis-beacon-wave-delay {
+  animation: airis-beacon-wave 2.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s infinite;
+}
+
+/* ---------- Animasi Atmosfer Langit (Angin, Kabut & Burung) ---------- */
+@keyframes airis-wind-flow {
+  0% {
+    stroke-dashoffset: 1650;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.85;
+  }
+  100% {
+    stroke-dashoffset: -450;
+    opacity: 0;
+  }
+}
+
+@keyframes airis-bird-flight {
+  0% {
+    transform: translate3d(-10vw, 18px, 0) scale(0.86);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.78;
+  }
+  48% {
+    transform: translate3d(48vw, -14px, 0) scale(1);
+    opacity: 0.72;
+  }
+  88% {
+    opacity: 0.52;
+  }
+  100% {
+    transform: translate3d(108vw, -28px, 0) scale(0.84);
+    opacity: 0;
+  }
+}
+
+@keyframes airis-bird-wing {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.32);
+  }
+}
+
+@keyframes airis-mist-drift {
+  0%,
+  100% {
+    transform: translateX(-3%);
+    opacity: 0.36;
+  }
+  50% {
+    transform: translateX(3%);
+    opacity: 0.56;
+  }
+}
+
+.airis-wind-line {
+  stroke-dasharray: 240 1400;
+  animation: airis-wind-flow var(--wind-dur, 12s) linear infinite;
+  animation-delay: var(--wind-delay, 0s);
+}
+
+.airis-bird-glide {
+  will-change: transform, opacity;
+  animation: airis-bird-flight var(--bird-dur, 24s) linear infinite;
+  animation-delay: var(--bird-delay, 0s);
+}
+
+.airis-bird-wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: airis-bird-wing var(--flap-dur, 0.7s) ease-in-out infinite;
+}
+
+.airis-mist-layer {
+  animation: airis-mist-drift 16s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .airis-aura-dot::before,
+  .airis-pin-aura,
+  .airis-beacon-wave,
+  .airis-beacon-wave-delay {
+    animation: none;
+    opacity: 0.25;
+  }
+
+  .airis-wind-line,
+  .airis-bird-glide,
+  .airis-bird-wings,
+  .airis-mist-layer {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ---------- Leaflet ---------- */
+.leaflet-container {
+  font-family: var(--font-sans);
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-subtle);
+}
+
+.airis-preview-map .leaflet-touch .leaflet-bar,
+.airis-preview-map .leaflet-bar,
+.airis-full-map .leaflet-touch .leaflet-bar,
+.airis-full-map .leaflet-bar {
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(255, 255, 255, 0.24) 100%
+  ) !important;
+  backdrop-filter: blur(14px) saturate(195%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(195%) brightness(1.04) !important;
+  box-shadow:
+    0 8px 24px -6px rgba(15, 23, 42, 0.16),
+    0 1px 3px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden;
+}
+
+.airis-preview-map .leaflet-bar a,
+.airis-preview-map .leaflet-touch .leaflet-bar a,
+.airis-full-map .leaflet-bar a,
+.airis-full-map .leaflet-touch .leaflet-bar a {
+  width: 36px;
+  height: 36px;
+  line-height: 34px;
+  color: var(--color-ink) !important;
+  background-color: transparent !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65) !important;
+  font-weight: 600;
+  transition: background-color 150ms ease;
+}
+
+.airis-preview-map .leaflet-bar a:last-child,
+.airis-preview-map .leaflet-touch .leaflet-bar a:last-child,
+.airis-full-map .leaflet-bar a:last-child,
+.airis-full-map .leaflet-touch .leaflet-bar a:last-child {
+  border-bottom: none !important;
+}
+
+.airis-preview-map .leaflet-bar a:hover,
+.airis-preview-map .leaflet-bar a:focus,
+.airis-full-map .leaflet-bar a:hover,
+.airis-full-map .leaflet-bar a:focus {
+  background-color: rgba(255, 255, 255, 0.48) !important;
+  color: var(--color-ink) !important;
+}
+
+.leaflet-control-attribution {
+  font-size: 10px;
+  color: var(--color-muted);
+  background-color: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(8px);
+}
+
+.leaflet-control-attribution a {
+  color: var(--color-muted);
+}
+
+/* Marker status, pin kota lain, & preview callout rata kiri */
+.airis-status-marker,
+.airis-city-marker {
+  background: transparent;
+  border: none;
+}
+
+.airis-city-pill {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.airis-city-marker:hover .airis-city-pill {
+  transform: scale(1.12);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+}
+
+.airis-preview-tooltip {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.airis-preview-tooltip::before {
+  display: none !important;
+}
+
+.airis-preview-tooltip-card {
+  transform: translateX(calc(50% - 12px));
+  text-align: left !important;
+}
+
+.recharts-wrapper,
+.recharts-wrapper:focus,
+.recharts-surface:focus,
+.recharts-wrapper *:focus,
+.recharts-wrapper *:focus-visible {
+  outline: none !important;
+}
+
+@media (max-width: 1023px) {
+  .airis-full-map .leaflet-bottom {
+    bottom: 5.5rem;
+  }
+}
